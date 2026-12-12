@@ -1,0 +1,7 @@
+# Versi scikit-learn, pandas, numpy, dan joblib WAJIB sama dengan Google Colab saat model disimpan
+scikit-learn==1.6.1
+pandas==2.2.3
+numpy==2.4.6
+joblib==1.6.0
+streamlit==1.41.1
+plotly==5.24.1
