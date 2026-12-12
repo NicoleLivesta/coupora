@@ -8,7 +8,7 @@
   },
   "threshold": 0.5,
   "trained_rows": 12610,
-  "created_at": "2026-12-12 07:04",
+  "created_at": "2026-12-12 10:48",
   "versions": {
     "scikit-learn": "1.6.1",
     "pandas": "2.2.3",
@@ -318,7 +318,7 @@
         "Test Recall": 0.8141,
         "Test F1-score": 0.7845,
         "Test ROC-AUC": 0.823,
-        "Waktu tuning (detik)": 142.2,
+        "Waktu tuning (detik)": 224.5,
         "Peringkat (Test Accuracy)": 3
       },
       {
@@ -330,7 +330,7 @@
         "Test Recall": 0.8246,
         "Test F1-score": 0.7981,
         "Test ROC-AUC": 0.8328,
-        "Waktu tuning (detik)": 165.4,
+        "Waktu tuning (detik)": 237.8,
         "Peringkat (Test Accuracy)": 1
       },
       {
@@ -342,7 +342,7 @@
         "Test Recall": 0.8155,
         "Test F1-score": 0.7912,
         "Test ROC-AUC": 0.8242,
-        "Waktu tuning (detik)": 382.1,
+        "Waktu tuning (detik)": 828.2,
         "Peringkat (Test Accuracy)": 2
       }
     ],
@@ -1354,5 +1354,17 @@
         "Δ Test ROC-AUC (poin %)": 0.59
       }
     ]
+  },
+  "comparison": {
+    "files": {
+      "Gradient Boosting": "coupon_model.joblib",
+      "Random Forest": "rf_model.joblib",
+      "SVM": "svm_model.joblib"
+    },
+    "test_agreement_all_models": 0.8243,
+    "proba_label_agreement": {
+      "Random Forest": 0.9984000000000001,
+      "SVM": 0.9913
+    }
   }
 }
