@@ -54,6 +54,10 @@ with c1:
             "Parameter terbaik": [summary.loc[m, "Parameter terbaik"] for m in order],
         })
         st.dataframe(table, hide_index=True, use_container_width=True)
+        agree = info.get("comparison", {}).get("test_agreement_all_models")
+        if agree:
+            st.caption(f"Ketiga model memberi prediksi yang sama pada {core.fmt_pct(agree, 2)} data uji. "
+                       f"Perbedaan terjadi terutama pada skenario dengan peluang mendekati 50%.")
 
 with c2:
     with st.container(border=True, key="card_evaluasi_2"):

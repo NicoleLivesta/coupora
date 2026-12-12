@@ -64,6 +64,42 @@ with right:
         """)
         st.page_link("views/rekomendasi.py", label="Lihat rekomendasi lengkap", icon=":material/arrow_forward:")
 
+        # ---- Bandingkan tiga model (model utama tetap acuan; dua lainnya sebagai pembanding)
+        if core.has_comparison() and st.toggle("Bandingkan tiga model", key="pred_compare"):
+            results = core.compare_predictions(core.build_row())
+            colors = {"Gradient Boosting": ui.TEAL, "SVM": ui.LAV, "Random Forest": ui.PEACH}
+            rows = []
+            for name, p in results:
+                ok = p >= threshold
+                badge = ('<span style="margin-left:8px;padding:2px 8px;border-radius:999px;background:#147E78;color:#FFFFFF;'
+                         'font-size:0.68rem;font-weight:700;">MODEL UTAMA</span>' if name == info["model_name"] else "")
+                rows.append(
+                    f'<div class="vch" style="padding:14px 28px;border-radius:16px;margin-bottom:10px;'
+                    f'background:{"#FFFFFF" if name == info["model_name"] else "#FBF8F2"};border:1px solid #E6DACB;">'
+                    f'<div style="display:flex;justify-content:space-between;align-items:center;font-size:0.88rem;font-weight:700;">'
+                    f'<span>{name}{badge}</span><span>{core.fmt_pct(p)}</span></div>'
+                    f'<div class="bar-track" style="height:8px;margin:8px 0 6px;"><div class="bar-fill" style="height:8px;'
+                    f'width:{p * 100:.1f}%;background:{colors.get(name, ui.TEAL)};"></div></div>'
+                    f'<div style="font-size:0.75rem;font-weight:700;color:{ui.TEAL if ok else "#B4532A"};">'
+                    f'{"Diterima" if ok else "Ditolak"}</div></div>')
+            labels = {p >= threshold for _, p in results}
+            if len(labels) == 1:
+                verdict_all = "diterima" if labels.pop() else "ditolak"
+                note = f"Ketiga model sepakat: kupon ini diprediksi <b>{verdict_all}</b>."
+            else:
+                note = (f"Model berbeda pendapat untuk skenario ini. Perbedaan seperti ini umumnya terjadi saat peluang "
+                        f"mendekati 50%. Coupora tetap memakai <b>{info['model_name']}</b> sebagai acuan utama.")
+            agree = info["comparison"].get("test_agreement_all_models")
+            agree_txt = (f" Pada data uji, ketiga model memberi prediksi yang sama pada {core.fmt_pct(agree, 2)} kasus."
+                         if agree else "")
+            ui.html(f'<div class="cp-card" style="padding:20px 22px;">'
+                    f'<div style="font-size:0.82rem;font-weight:700;color:#5B6B68;margin-bottom:12px;">'
+                    f'Perbandingan tiga model untuk skenario ini</div>{"".join(rows)}'
+                    f'<div style="font-size:0.85rem;line-height:1.6;margin-top:4px;">{note}</div>'
+                    f'<div style="font-size:0.75rem;line-height:1.6;color:#5B6B68;margin-top:8px;">Pemilihan model utama '
+                    f'berdasarkan evaluasi pada data uji, bukan dari satu skenario.{agree_txt} Peluang SVM dihitung '
+                    f'dengan Platt scaling.</div></div>')
+
         ringkas = " · ".join([
             core.label("coupon", coupon), core.label("expiration", core.get_input("expiration")),
             core.label("destination", core.get_input("destination")), core.label("passanger", core.get_input("passanger")),
