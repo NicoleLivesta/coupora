@@ -10,8 +10,10 @@ import streamlit as st
 import coupon_features  # wajib di-import sebelum model dimuat (dipakai FunctionTransformer di dalam pipeline)
 
 BASE_DIR = Path(__file__).resolve().parent
-MODEL_PATH = Path(os.environ.get("COUPORA_MODEL", BASE_DIR / "coupon_model.joblib"))
-INFO_PATH = BASE_DIR / "model_info.json"
+# Folder model dan file info bisa diganti lewat environment variable (dipakai saat pengujian)
+MODEL_DIR = Path(os.environ.get("COUPORA_MODEL_DIR", BASE_DIR))
+MODEL_PATH = MODEL_DIR / "coupon_model.joblib"
+INFO_PATH = Path(os.environ.get("COUPORA_INFO", BASE_DIR / "model_info.json"))
 
 
 # --------------------------------------------------------------------------- model
@@ -24,6 +26,31 @@ def load_model():
 def load_info():
     with open(INFO_PATH, encoding="utf-8") as f:
         return json.load(f)
+
+
+def has_comparison():
+    """True jika model_info.json memuat daftar model pembanding (Random Forest dan SVM)."""
+    files = load_info().get("comparison", {}).get("files", {})
+    return len(files) > 1 and all((MODEL_DIR / f).exists() for f in files.values())
+
+
+@st.cache_resource(show_spinner="Memuat model pembanding...")
+def load_compare_models():
+    """Ketiga model: model utama memakai objek yang sama dengan load_model()."""
+    info = load_info()
+    models = {}
+    for name, fname in info["comparison"]["files"].items():
+        models[name] = load_model() if name == info["model_name"] else joblib.load(MODEL_DIR / fname)
+    return models
+
+
+def compare_predictions(df):
+    """Peluang diterima dari ketiga model untuk satu baris input. Model utama di urutan pertama."""
+    info = load_info()
+    order = [r["Model"] for r in sorted(info["evaluation"]["summary"], key=lambda r: -r["Test Accuracy"])]
+    models = load_compare_models()
+    order = [info["model_name"]] + [m for m in order if m != info["model_name"] and m in models]
+    return [(name, float(models[name].predict_proba(df)[0, 1])) for name in order]
 
 
 # --------------------------------------------------------------------------- label
